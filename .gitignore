@@ -1,0 +1,32 @@
+# Local environment & database overrides
+.env
+.env.*
+config/database.local.php
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs, backups & archives
+*.log
+*.sql.gz
+*.zip
+*.rar
+*.7z
+*.bak
+*.tmp
+
+# Composer / Node (jika suatu saat ditambahkan)
+vendor/
+node_modules/

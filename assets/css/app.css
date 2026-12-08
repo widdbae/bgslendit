@@ -1,0 +1,46 @@
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.925rem;
+}
+
+.card {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 0.6rem;
+}
+
+.table th {
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #495057;
+    background-color: #f8f9fa;
+}
+
+.badge-kelompok-utama {
+    background-color: #e7f1ff;
+    color: #0d6efd;
+    border: 1px solid #b6d4fe;
+}
+
+.badge-kelompok-peripheral {
+    background-color: #f3e8ff;
+    color: #6f42c1;
+    border: 1px solid #d8b4fe;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+        font-size: 12px;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
