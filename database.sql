@@ -25,7 +25,7 @@ CREATE TABLE `master_kategori` (
 ) ENGINE=InnoDB;
 
 INSERT INTO `master_kategori` (`kode_kategori`, `nama_kategori`, `jenis_kelompok`, `keterangan`) VALUES
-('LTP', 'Laptop & Notebook', 'Unit Utama', 'Perangkat laptop operasional kantor dan produksi'),
+('LPT', 'Laptop & Notebook', 'Unit Utama', 'Perangkat laptop operasional kantor dan produksi'),
 ('PRJ', 'Projector & Display', 'Unit Utama', 'LCD Proyektor presentasi & monitor portable'),
 ('SCN', 'Barcode Scanner', 'Unit Utama', 'Scanner wireless / USB untuk line produksi & gudang'),
 ('KBL', 'Kabel & Konektor', 'Peripheral', 'Kabel HDMI, VGA, LAN, Type-C Hub'),
@@ -48,8 +48,8 @@ CREATE TABLE `master_barang` (
 ) ENGINE=InnoDB;
 
 INSERT INTO `master_barang` (`kode_aset`, `kategori_id`, `nama_barang`, `merk_tipe`, `serial_number`, `spesifikasi`, `status`) VALUES
-('LTP-BGS-001', 1, 'Laptop Operasional 01', 'Lenovo ThinkPad T14 Gen 2', 'PF38X91A', 'Core i5-1135G7, RAM 16GB, SSD 512GB, Win 11 Pro', 'Tersedia'),
-('LTP-BGS-002', 1, 'Laptop Operasional 02', 'Dell Latitude 5420', '8H29KL3', 'Core i5-1145G7, RAM 8GB, SSD 256GB, Win 11 Pro', 'Tersedia'),
+('LPT-BGS-001', 1, 'Laptop Operasional 01', 'Lenovo ThinkPad T14 Gen 2', 'PF38X91A', 'Core i5-1135G7, RAM 16GB, SSD 512GB, Win 11 Pro', 'Tersedia'),
+('LPT-BGS-002', 1, 'Laptop Operasional 02', 'Dell Latitude 5420', '8H29KL3', 'Core i5-1145G7, RAM 8GB, SSD 256GB, Win 11 Pro', 'Tersedia'),
 ('PRJ-BGS-001', 2, 'Proyektor Ruang Meeting', 'Epson EB-X51', 'X89K210045', '3800 Lumens, XGA, HDMI/VGA', 'Tersedia'),
 ('KBL-BGS-001', 4, 'Kabel HDMI 5 Meter', 'UGREEN Braided HDMI 2.0', 'UG-HDM-01', 'Panjang 5 Meter, Gold Plated', 'Tersedia'),
 ('CHG-BGS-001', 5, 'Charger Type-C 65W', 'Lenovo Original 65W USB-C', 'LN-65W-001', 'Output 20V 3.25A Type-C', 'Tersedia'),
