@@ -148,14 +148,22 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="col-lg-8">
         <div class="card shadow-sm">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span class="fw-bold">Daftar Master Karyawan</span>
-                <input type="text" class="form-control form-control-sm w-auto" placeholder="Cari barcode, nama, dept..." data-table-filter="tblKaryawan">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" id="btnCetakLabelKaryawan">
+                        <i class="bi bi-qr-code me-1"></i> <span id="lblCetakKaryawan">Cetak Semua Label ID</span>
+                    </button>
+                    <input type="text" class="form-control form-control-sm w-auto" placeholder="Cari barcode, nama, dept..." data-table-filter="tblKaryawan">
+                </div>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0" id="tblKaryawan">
                     <thead>
                         <tr>
+                            <th style="width: 36px;" class="text-center">
+                                <input type="checkbox" class="form-check-input" id="chkAllKaryawan" title="Pilih semua">
+                            </th>
                             <th>Kode Barcode</th>
                             <th>Nama Lengkap</th>
                             <th>Departemen / Line</th>
@@ -166,11 +174,15 @@ require_once __DIR__ . '/includes/header.php';
                     <tbody>
                         <?php while ($row = mysqli_fetch_assoc($list_karyawan)): ?>
                             <tr>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input chk-karyawan-label" value="<?= (int)$row['id'] ?>">
+                                </td>
                                 <td class="fw-bold text-primary"><?= esc($row['kode_barcode']) ?></td>
                                 <td class="fw-semibold"><?= esc($row['nama_lengkap']) ?></td>
                                 <td><?= esc($row['departemen_line']) ?></td>
                                 <td><?= esc($row['jabatan']) ?></td>
                                 <td class="text-end text-nowrap">
+                                    <a href="cetak_label.php?type=karyawan&ids=<?= (int)$row['id'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak Label ID"><i class="bi bi-qr-code"></i></a>
                                     <a href="karyawan.php?edit=<?= (int)$row['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                                     <a href="karyawan.php?delete=<?= (int)$row['id'] ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus data karyawan ini?')"><i class="bi bi-trash"></i></a>
                                 </td>
@@ -182,5 +194,40 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const chkAll   = document.getElementById('chkAllKaryawan');
+    const checks   = document.querySelectorAll('.chk-karyawan-label');
+    const btnCetak = document.getElementById('btnCetakLabelKaryawan');
+    const lblCetak = document.getElementById('lblCetakKaryawan');
+
+    const updateText = () => {
+        const count = document.querySelectorAll('.chk-karyawan-label:checked').length;
+        lblCetak.textContent = count > 0 ? `Cetak Label ID (${count})` : 'Cetak Semua Label ID';
+    };
+
+    if (chkAll) {
+        chkAll.addEventListener('change', () => {
+            checks.forEach(c => {
+                if (c.closest('tr').style.display !== 'none') {
+                    c.checked = chkAll.checked;
+                }
+            });
+            updateText();
+        });
+    }
+    checks.forEach(c => c.addEventListener('change', updateText));
+
+    btnCetak.addEventListener('click', () => {
+        const selected = Array.from(document.querySelectorAll('.chk-karyawan-label:checked')).map(c => c.value);
+        let url = 'cetak_label.php?type=karyawan';
+        if (selected.length > 0) {
+            url += '&ids=' + encodeURIComponent(selected.join(','));
+        }
+        window.open(url, '_blank');
+    });
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

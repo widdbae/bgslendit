@@ -398,9 +398,14 @@ require_once __DIR__ . '/includes/header.php';
         <h4 class="fw-bold mb-0"><i class="bi bi-laptop me-2 text-primary"></i>Master Data Barang</h4>
         <small class="text-muted">Kelola unit perangkat elektronik IT &amp; peripheral PT. Berkat Ganda Sentosa</small>
     </div>
-    <button type="button" class="btn btn-primary fw-semibold" id="btnTambahBarang">
-        <i class="bi bi-plus-lg me-1"></i> Tambah Unit Barang
-    </button>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary fw-semibold" id="btnCetakLabelBarang">
+            <i class="bi bi-qr-code me-1"></i> <span id="lblCetakBarang">Cetak Label (Semua Terfilter)</span>
+        </button>
+        <button type="button" class="btn btn-primary fw-semibold" id="btnTambahBarang">
+            <i class="bi bi-plus-lg me-1"></i> Tambah Unit Barang
+        </button>
+    </div>
 </div>
 
 <!-- Ringkasan Status Unit -->
@@ -507,18 +512,21 @@ require_once __DIR__ . '/includes/header.php';
         <table class="table table-hover align-middle mb-0" id="tblBarang">
             <thead>
                 <tr>
-                    <th style="width: 52px;" class="text-center">No</th>
+                    <th style="width: 38px;" class="text-center">
+                        <input type="checkbox" class="form-check-input" id="chkAllBarang" title="Pilih semua di halaman ini">
+                    </th>
+                    <th style="width: 48px;" class="text-center">No</th>
                     <th style="width: 175px;">Kode Aset</th>
                     <th>Barang &amp; Merk/Tipe</th>
                     <th style="width: 210px;">Kategori</th>
                     <th style="width: 140px;">Status</th>
-                    <th style="width: 135px;" class="text-end">Aksi</th>
+                    <th style="width: 165px;" class="text-end">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($barang_rows)): ?>
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-5">
+                        <td colspan="7" class="text-center text-muted py-5">
                             <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                             Tidak ada data barang yang sesuai dengan filter saat ini.
                         </td>
@@ -527,6 +535,9 @@ require_once __DIR__ . '/includes/header.php';
                     <?php foreach ($barang_rows as $idx => $row): ?>
                         <?php $is_dipinjam = ($row['status'] === 'Dipinjam'); ?>
                         <tr>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input chk-barang-label" value="<?= (int)$row['id'] ?>">
+                            </td>
                             <td class="text-center text-muted small"><?= $offset + $idx + 1 ?></td>
                             <td>
                                 <span class="fw-bold <?= $is_dipinjam ? 'text-secondary' : 'text-primary' ?>">
@@ -572,6 +583,12 @@ require_once __DIR__ . '/includes/header.php';
                                         <i class="bi bi-wrench-adjustable"></i>
                                     </a>
                                 <?php endif; ?>
+                                <a href="cetak_label.php?type=barang&ids=<?= (int)$row['id'] ?>"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Cetak Label Barcode/QR">
+                                    <i class="bi bi-qr-code"></i>
+                                </a>
                                 <button type="button"
                                         class="btn btn-sm btn-outline-primary btn-edit-barang"
                                         title="Edit Data Barang"
@@ -819,6 +836,44 @@ document.addEventListener('DOMContentLoaded', () => {
     if (INITIAL_EDIT_DATA) {
         openEditModal(INITIAL_EDIT_DATA);
     }
+
+    // Seleksi & Cetak Label Barcode/QR Barang
+    const chkAllBarang   = document.getElementById('chkAllBarang');
+    const rowChecks      = document.querySelectorAll('.chk-barang-label');
+    const btnCetakLabel  = document.getElementById('btnCetakLabelBarang');
+    const lblCetakBarang = document.getElementById('lblCetakBarang');
+    const filterPassQs   = <?= json_encode(http_build_query(array_filter([
+        'q'           => $q_search,
+        'kategori_id' => $filter_kat > 0 ? $filter_kat : '',
+        'status'      => $filter_stat,
+    ], static fn($v) => $v !== '')), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+
+    const updateCetakLabelText = () => {
+        const count = document.querySelectorAll('.chk-barang-label:checked').length;
+        lblCetakBarang.textContent = count > 0
+            ? `Cetak Label (${count} dipilih)`
+            : 'Cetak Label (Semua Terfilter)';
+    };
+
+    if (chkAllBarang) {
+        chkAllBarang.addEventListener('change', () => {
+            rowChecks.forEach(c => { c.checked = chkAllBarang.checked; });
+            updateCetakLabelText();
+        });
+    }
+
+    rowChecks.forEach(c => c.addEventListener('change', updateCetakLabelText));
+
+    btnCetakLabel.addEventListener('click', () => {
+        const selected = Array.from(document.querySelectorAll('.chk-barang-label:checked')).map(c => c.value);
+        let url = 'cetak_label.php?type=barang';
+        if (selected.length > 0) {
+            url += '&ids=' + encodeURIComponent(selected.join(','));
+        } else if (filterPassQs) {
+            url += '&' + filterPassQs;
+        }
+        window.open(url, '_blank');
+    });
 });
 </script>
 
