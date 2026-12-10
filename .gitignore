@@ -28,5 +28,4 @@ Desktop.ini
 *.tmp
 
 # Composer / Node (jika suatu saat ditambahkan)
-vendor/
 node_modules/
